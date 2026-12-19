@@ -19,29 +19,29 @@ SCENARIOS = {
     "N": {"name": "Scenario ALLERGIC REACTION", "priority": 2},
     "O": {"name": "Scenario POWER LINE DOWN", "priority": 3},
     "P": {"name": "Scenario FLOODING", "priority": 3},
-    "Q": {"name": "Scenario LOST CHILD", "priority": 2},
-    "R": {"name": "Scenario BURGLARY IN PROGRESS", "priority": 2},
-    "S": {"name": "Scenario EARTHQUAKE DAMAGE", "priority": 2},
-    "T": {"name": "Scenario HIGH FEVER", "priority": 3},
-    "U": {"name": "Scenario SPRAINED ANKLE", "priority": 4},
-    "V": {"name": "Scenario MINOR BURN", "priority": 4},
-    "W": {"name": "Scenario NOISE COMPLAINT", "priority": 5},
-    "X": {"name": "Scenario LOST PET", "priority": 5},
-    "Y": {"name": "Scenario STUCK ELEVATOR", "priority": 4},
-    "Z": {"name": "Scenario FALLEN TREE", "priority": 4},
+    "R": {"name": "Scenario LOST CHILD", "priority": 2},
+    "S": {"name": "Scenario BURGLARY IN PROGRESS", "priority": 2},
+    "T": {"name": "Scenario EARTHQUAKE DAMAGE", "priority": 2},
+    "U": {"name": "Scenario HIGH FEVER", "priority": 3},
+    "V": {"name": "Scenario SPRAINED ANKLE", "priority": 4},
+    "W": {"name": "Scenario MINOR BURN", "priority": 4},
+    "Y": {"name": "Scenario NOISE COMPLAINT", "priority": 5},
+    "Z": {"name": "Scenario LOST PET", "priority": 5}
 }
 
 
 def classify_case(code):
     if not isinstance(code, str) or code.strip().upper() not in SCENARIOS:
-        raise ValueError("Invalid scenario code.")
+        return None
     return SCENARIOS[code.strip().upper()]["priority"]
 
 
 def add_case(cases, code):
     if not isinstance(cases, list):
-        raise TypeError("Cases must be a list.")
+        return None
     priority = classify_case(code)
+    if priority is None:
+        return None
     case = {"name": SCENARIOS[code.strip().upper()]["name"], "priority": priority}
     cases.append(case)
     return case
@@ -51,9 +51,7 @@ def build_cases(codes):
     """Return (sorted_cases, invalid_codes) for a list of codes."""
     cases, invalid = [], []
     for code in codes:
-        try:
-            add_case(cases, code)
-        except (ValueError, TypeError):
+        if add_case(cases, code) is None:
             invalid.append(code)
     cases.sort(key=lambda c: c["priority"])
     return cases, invalid
@@ -61,8 +59,14 @@ def build_cases(codes):
 
 def cases_to_text(cases):
     if not isinstance(cases, list):
-        raise TypeError("Cases must be a list.")
+        return ""
     return "".join(f'{c["name"]},{c["priority"]}\n' for c in cases)
+
+
+def read_codes(text):
+    """Read 'codes=A,B,C' from a query string or form body."""
+    value = parse_qs(text).get("codes", [""])[0]
+    return [c for c in value.split(",") if c.strip()][:1000]
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -88,7 +92,7 @@ for(const k in S){const b=document.createElement("button");b.textContent=k+" - "
 b.onclick=()=>{picked.push(k);$("sel").textContent=picked.join(", ")};$("btns").append(b)}
 $("clr").onclick=()=>{picked=[];$("sel").textContent="none";$("out").innerHTML="";$("dl").hidden=true};
 $("go").onclick=async()=>{
- const r=await fetch("/api/cases",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codes:picked})});
+ const r=await fetch("/api/cases",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:"codes="+encodeURIComponent(picked.join(","))});
  const d=await r.json();$("out").innerHTML="";
  d.cases.forEach(c=>{const li=document.createElement("li");li.className="p"+c.priority;
   li.textContent=c.name+" - Priority: "+c.priority;$("out").append(li)});
@@ -106,19 +110,13 @@ def handle(method, path, query="", body=b""):
         return j(200, {"ok": True})
     if path == "/api/cases":
         if method == "GET":
-            codes = [c for c in parse_qs(query).get("codes", [""])[0].split(",") if c.strip()]
+            codes = read_codes(query)
         elif method == "POST":
-            try:
-                codes = json.loads(body or b"{}").get("codes", [])
-                if not isinstance(codes, list) or len(codes) > 1000:
-                    raise ValueError
-            except (ValueError, AttributeError):
-                return j(400, {"error": 'Body must be JSON like {"codes": ["A","D"]}'})
+            codes = read_codes(body.decode("utf-8", errors="replace"))
         else:
             return j(405, {"error": "Method not allowed"})
         cases, invalid = build_cases(codes)
         return j(200, {"cases": cases, "invalid": invalid})
     if path == "/cases.txt" and method == "GET":
-        codes = [c for c in parse_qs(query).get("codes", [""])[0].split(",") if c.strip()]
-        return 200, "text/plain; charset=utf-8", cases_to_text(build_cases(codes)[0])
+        return 200, "text/plain; charset=utf-8", cases_to_text(build_cases(read_codes(query))[0])
     return j(404, {"error": "Not found"})
