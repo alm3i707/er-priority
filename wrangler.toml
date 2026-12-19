@@ -1,0 +1,4 @@
+name = "er-priority"
+main = "src/worker.py"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["python_workers"]
