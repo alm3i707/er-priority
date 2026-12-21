@@ -65,33 +65,33 @@ def read_codes(text):
     return [c for c in value.split(",") if c.strip()][:1000]
 
 
-PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ER Priority System</title>
+<title>نظام أولويات الطوارئ</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:560px;margin:2rem auto;padding:0 1rem;color:#1b1b1b}
 h1{font-size:1.4rem}.note{color:#666;font-size:.9rem}
 button{padding:.6rem .9rem;margin:.25rem;border:1px solid #bbb;border-radius:8px;background:#f6f6f6;cursor:pointer;font-size:1rem}
 button.go{background:#1b1b1b;color:#fff}li{margin:.3rem 0}.p1{color:#b00020}.p2{color:#c25b00}.p3{color:#8a7500}.p4{color:#2e7d32}.p5{color:#555}button{font-size:.85rem}
 </style></head><body>
-<h1>ER Priority System</h1>
-<p class="note">Educational simulation only. Fictional scenarios.</p>
+<h1>نظام أولويات الطوارئ</h1>
+<p class="note">محاكاة تعليمية فقط. حالات وهمية.</p>
 <div id="btns"></div>
-<p>Selected: <b id="sel">none</b></p>
-<button class="go" id="go">Classify</button> <button id="clr">Clear</button>
+<p>المحدد: <b id="sel">لا شيء</b></p>
+<button class="go" id="go">تصنيف</button> <button id="clr">مسح</button>
 <ol id="out"></ol>
-<p><a id="dl" href="#" hidden>Download cases.txt</a></p>
+<p><a id="dl" href="#" hidden>تنزيل cases.txt</a></p>
 <script>
 const S=__SCENARIOS__;
 let picked=[];const $=id=>document.getElementById(id);
-for(const k in S){const b=document.createElement("button");b.textContent=k+" - "+S[k];
-b.onclick=()=>{picked.push(k);$("sel").textContent=picked.join(", ")};$("btns").append(b)}
-$("clr").onclick=()=>{picked=[];$("sel").textContent="none";$("out").innerHTML="";$("dl").hidden=true};
+for(const k in S){const b=document.createElement("button");b.textContent=S[k]+" - "+k;
+b.onclick=()=>{picked.push(k);$("sel").textContent=picked.join("، ")};$("btns").append(b)}
+$("clr").onclick=()=>{picked=[];$("sel").textContent="لا شيء";$("out").innerHTML="";$("dl").hidden=true};
 $("go").onclick=async()=>{
  const r=await fetch("/api/cases",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:"codes="+encodeURIComponent(picked.join(","))});
  const d=await r.json();$("out").innerHTML="";
  d.cases.forEach(c=>{const li=document.createElement("li");li.className="p"+c.priority;
-  li.textContent=c.name+" - Priority: "+c.priority;$("out").append(li)});
+  li.textContent=c.name+" - الأولوية: "+c.priority;$("out").append(li)});
  $("dl").href="/cases.txt?codes="+encodeURIComponent(picked.join(","));$("dl").hidden=!d.cases.length};
 </script></body></html>"""
 
