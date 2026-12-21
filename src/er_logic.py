@@ -3,26 +3,26 @@ import json
 from urllib.parse import parse_qs
 
 SCENARIOS = {
-    "A": {"name": "حريق نشط", "priority": 1},
-    "B": {"name": "حادث سيارة", "priority": 2},
-    "C": {"name": "تسرب غاز", "priority": 3},
-    "D": {"name": "إصابة بسيطة", "priority": 4},
-    "E": {"name": "توقف قلب", "priority": 1},
-    "F": {"name": "انهيار مبنى", "priority": 1},
-    "G": {"name": "غرق", "priority": 1},
-    "H": {"name": "نزيف شديد", "priority": 1},
-    "I": {"name": "اختناق", "priority": 1},
-    "J": {"name": "أعراض جلطة", "priority": 1},
-    "K": {"name": "سطو مسلح", "priority": 2},
-    "L": {"name": "تسرب كيميائي", "priority": 2},
-    "M": {"name": "كسر عظم", "priority": 3},
-    "N": {"name": "حساسية شديدة", "priority": 2},
-    "O": {"name": "سلك كهرباء ساقط", "priority": 3},
-    "P": {"name": "فيضان", "priority": 3},
-    "R": {"name": "طفل مفقود", "priority": 2},
-    "S": {"name": "سرقة منزل", "priority": 2},
-    "Y": {"name": "شكوى إزعاج", "priority": 5},
-    "Z": {"name": "حيوان مفقود", "priority": 5},
+    "A": {"name": "ACTIVE FIRE", "priority": 1},
+    "B": {"name": "CAR CRASH", "priority": 2},
+    "C": {"name": "GAS LEAK", "priority": 3},
+    "D": {"name": "MINOR INJURY", "priority": 4},
+    "E": {"name": "CARDIAC ARREST", "priority": 1},
+    "F": {"name": "BUILDING COLLAPSE", "priority": 1},
+    "G": {"name": "DROWNING", "priority": 1},
+    "H": {"name": "SEVERE BLEEDING", "priority": 1},
+    "I": {"name": "CHOKING", "priority": 1},
+    "J": {"name": "STROKE SYMPTOMS", "priority": 1},
+    "K": {"name": "ARMED ROBBERY", "priority": 2},
+    "L": {"name": "CHEMICAL SPILL", "priority": 2},
+    "M": {"name": "BROKEN BONE", "priority": 3},
+    "N": {"name": "ALLERGIC REACTION", "priority": 2},
+    "O": {"name": "POWER LINE DOWN", "priority": 3},
+    "P": {"name": "FLOODING", "priority": 3},
+    "R": {"name": "LOST CHILD", "priority": 2},
+    "S": {"name": "BURGLARY", "priority": 2},
+    "Y": {"name": "NOISE COMPLAINT", "priority": 5},
+    "Z": {"name": "LOST PET", "priority": 5},
 }
 
 
@@ -65,33 +65,33 @@ def read_codes(text):
     return [c for c in value.split(",") if c.strip()][:1000]
 
 
-PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نظام أولويات الطوارئ</title>
+<title>ER Priority System</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:560px;margin:2rem auto;padding:0 1rem;color:#1b1b1b}
 h1{font-size:1.4rem}.note{color:#666;font-size:.9rem}
 button{padding:.6rem .9rem;margin:.25rem;border:1px solid #bbb;border-radius:8px;background:#f6f6f6;cursor:pointer;font-size:1rem}
 button.go{background:#1b1b1b;color:#fff}li{margin:.3rem 0}.p1{color:#b00020}.p2{color:#c25b00}.p3{color:#8a7500}.p4{color:#2e7d32}.p5{color:#555}button{font-size:.85rem}
 </style></head><body>
-<h1>نظام أولويات الطوارئ</h1>
-<p class="note">محاكاة تعليمية فقط. حالات وهمية.</p>
+<h1>ER Priority System</h1>
+<p class="note">Educational simulation only. Fictional scenarios.</p>
 <div id="btns"></div>
-<p>المحدد: <b id="sel">لا شيء</b></p>
-<button class="go" id="go">تصنيف</button> <button id="clr">مسح</button>
+<p>Selected: <b id="sel">none</b></p>
+<button class="go" id="go">Classify</button> <button id="clr">Clear</button>
 <ol id="out"></ol>
-<p><a id="dl" href="#" hidden>تنزيل cases.txt</a></p>
+<p><a id="dl" href="#" hidden>Download cases.txt</a></p>
 <script>
 const S=__SCENARIOS__;
 let picked=[];const $=id=>document.getElementById(id);
-for(const k in S){const b=document.createElement("button");b.textContent=S[k]+" - "+k;
-b.onclick=()=>{picked.push(k);$("sel").textContent=picked.join("، ")};$("btns").append(b)}
-$("clr").onclick=()=>{picked=[];$("sel").textContent="لا شيء";$("out").innerHTML="";$("dl").hidden=true};
+for(const k in S){const b=document.createElement("button");b.textContent=k+" - "+S[k];
+b.onclick=()=>{picked.push(k);$("sel").textContent=picked.join(", ")};$("btns").append(b)}
+$("clr").onclick=()=>{picked=[];$("sel").textContent="none";$("out").innerHTML="";$("dl").hidden=true};
 $("go").onclick=async()=>{
  const r=await fetch("/api/cases",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:"codes="+encodeURIComponent(picked.join(","))});
  const d=await r.json();$("out").innerHTML="";
  d.cases.forEach(c=>{const li=document.createElement("li");li.className="p"+c.priority;
-  li.textContent=c.name+" - الأولوية: "+c.priority;$("out").append(li)});
+  li.textContent=c.name+" - Priority: "+c.priority;$("out").append(li)});
  $("dl").href="/cases.txt?codes="+encodeURIComponent(picked.join(","));$("dl").hidden=!d.cases.length};
 </script></body></html>"""
 

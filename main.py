@@ -1,17 +1,17 @@
-# نظام أولويات الطوارئ - حالات وهمية للتعليم فقط. الكود: (الاسم، الأولوية) و 1 = الأخطر
+# ER PRIORITY - fictional scenarios, educational use only. Code: (name, priority), 1 = most urgent
 SCENARIOS = {
-    "A": ("حريق نشط", 1), "B": ("حادث سيارة", 2), "C": ("تسرب غاز", 3), "D": ("إصابة بسيطة", 4), "E": ("توقف قلب", 1),
-    "F": ("انهيار مبنى", 1), "G": ("غرق", 1), "H": ("نزيف شديد", 1), "I": ("اختناق", 1), "J": ("أعراض جلطة", 1),
-    "K": ("سطو مسلح", 2), "L": ("تسرب كيميائي", 2), "M": ("كسر عظم", 3), "N": ("حساسية شديدة", 2), "O": ("سلك كهرباء ساقط", 3),
-    "P": ("فيضان", 3), "R": ("طفل مفقود", 2), "S": ("سرقة منزل", 2), "Y": ("شكوى إزعاج", 5), "Z": ("حيوان مفقود", 5)}
+    "A": ("ACTIVE FIRE", 1), "B": ("CAR CRASH", 2), "C": ("GAS LEAK", 3), "D": ("MINOR INJURY", 4), "E": ("CARDIAC ARREST", 1),
+    "F": ("BUILDING COLLAPSE", 1), "G": ("DROWNING", 1), "H": ("SEVERE BLEEDING", 1), "I": ("CHOKING", 1), "J": ("STROKE SYMPTOMS", 1),
+    "K": ("ARMED ROBBERY", 2), "L": ("CHEMICAL SPILL", 2), "M": ("BROKEN BONE", 3), "N": ("ALLERGIC REACTION", 2), "O": ("POWER LINE DOWN", 3),
+    "P": ("FLOODING", 3), "R": ("LOST CHILD", 2), "S": ("BURGLARY", 2), "Y": ("NOISE COMPLAINT", 5), "Z": ("LOST PET", 5)}
 
 def classify_case(code):
-    """ترجع أولوية الحالة (1-5) أو None إذا كان الكود غير صحيح."""
+    """Return the priority (1-5) of a scenario code, or None if it is invalid."""
     code = str(code).strip().upper()
     return SCENARIOS[code][1] if code in SCENARIOS else None
 
 def add_case(cases, code):
-    """تضيف الحالة للقائمة وترجعها، أو ترجع None إذا كان المدخل غير صحيح."""
+    """Add a case to the list and return it, or None if the input is invalid."""
     priority = classify_case(code)
     if priority is None or not isinstance(cases, list):
         return None
@@ -19,7 +19,7 @@ def add_case(cases, code):
     return cases[-1]
 
 def save_cases(cases):
-    """تحفظ الحالات في cases.txt بصيغة 'الاسم,الأولوية' وترجع True إذا تم الحفظ."""
+    """Save the cases to cases.txt as 'name,priority' lines; return True if saved."""
     if not isinstance(cases, list):
         return False
     with open("cases.txt", "w", encoding="utf-8") as file:
@@ -28,30 +28,30 @@ def save_cases(cases):
     return True
 
 def run_tests():
-    assert classify_case("A") == 1 and classify_case("D") == 4  # عادي
-    assert classify_case("a") == 1 and classify_case("Z") == 5  # حدّي: حرف صغير وآخر كود
-    assert classify_case("X") is None and classify_case(5) is None  # مدخل خاطئ
+    assert classify_case("A") == 1 and classify_case("D") == 4  # normal
+    assert classify_case("a") == 1 and classify_case("Z") == 5  # boundary: lowercase, last code
+    assert classify_case("X") is None and classify_case(5) is None  # bad input
     cases = []
-    assert add_case(cases, "A")["priority"] == 1  # عادي
-    assert add_case(cases, "z")["priority"] == 5 and len(cases) == 2  # حدّي: حالة ثانية
-    assert add_case(cases, "X") is None and add_case(None, "A") is None  # مدخل خاطئ
+    assert add_case(cases, "A")["priority"] == 1  # normal
+    assert add_case(cases, "z")["priority"] == 5 and len(cases) == 2  # boundary: second case
+    assert add_case(cases, "X") is None and add_case(None, "A") is None  # bad input
     assert save_cases(cases) is True and save_cases([]) is True and save_cases(None) is False
     print("All tests passed!")
 
 def main():
     cases = []
-    print("ER PRIORITY SYSTEM - اكتب Q للإنهاء")
-    for code in SCENARIOS:  # عرض قائمة الحالات
+    print("ER PRIORITY SYSTEM - enter Q to finish")
+    for code in SCENARIOS:  # show the list of scenarios
         print(code, "-", SCENARIOS[code][0])
     code = input("Enter scenario code: ")
-    while code.strip().upper() != "Q":  # نكرر حتى يكتب المستخدم Q
+    while code.strip().upper() != "Q":  # repeat until the user types Q
         if add_case(cases, code) is None:
             print("Invalid input. Please try again.")
         else:
             print("Scenario added successfully! Priority:", cases[-1]["priority"])
         code = input("Enter scenario code: ")
     print("===== FINAL CASE LIST =====")
-    cases.sort(key=lambda case: case["priority"])  # الأخطر أولًا
+    cases.sort(key=lambda case: case["priority"])  # most urgent first
     for case in cases:
         print(case["name"], "- Priority:", case["priority"])
     print("Cases saved to cases.txt" if save_cases(cases) else "Could not save the cases")
