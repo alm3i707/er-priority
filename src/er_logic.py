@@ -3,30 +3,26 @@ import json
 from urllib.parse import parse_qs
 
 SCENARIOS = {
-    "A": {"name": "Scenario ACTIVE FIRE", "priority": 1},
-    "B": {"name": "Scenario CAR CRASH", "priority": 2},
-    "C": {"name": "Scenario GAS LEAK", "priority": 3},
-    "D": {"name": "Scenario MINOR INJURY", "priority": 4},
-    "E": {"name": "Scenario CARDIAC ARREST", "priority": 1},
-    "F": {"name": "Scenario BUILDING COLLAPSE", "priority": 1},
-    "G": {"name": "Scenario DROWNING", "priority": 1},
-    "H": {"name": "Scenario SEVERE BLEEDING", "priority": 1},
-    "I": {"name": "Scenario CHOKING", "priority": 1},
-    "J": {"name": "Scenario STROKE SYMPTOMS", "priority": 1},
-    "K": {"name": "Scenario ARMED ROBBERY", "priority": 2},
-    "L": {"name": "Scenario CHEMICAL SPILL", "priority": 2},
-    "M": {"name": "Scenario BROKEN BONE", "priority": 3},
-    "N": {"name": "Scenario ALLERGIC REACTION", "priority": 2},
-    "O": {"name": "Scenario POWER LINE DOWN", "priority": 3},
-    "P": {"name": "Scenario FLOODING", "priority": 3},
-    "R": {"name": "Scenario LOST CHILD", "priority": 2},
-    "S": {"name": "Scenario BURGLARY IN PROGRESS", "priority": 2},
-    "T": {"name": "Scenario EARTHQUAKE DAMAGE", "priority": 2},
-    "U": {"name": "Scenario HIGH FEVER", "priority": 3},
-    "V": {"name": "Scenario SPRAINED ANKLE", "priority": 4},
-    "W": {"name": "Scenario MINOR BURN", "priority": 4},
-    "Y": {"name": "Scenario NOISE COMPLAINT", "priority": 5},
-    "Z": {"name": "Scenario LOST PET", "priority": 5}
+    "A": {"name": "حريق نشط", "priority": 1},
+    "B": {"name": "حادث سيارة", "priority": 2},
+    "C": {"name": "تسرب غاز", "priority": 3},
+    "D": {"name": "إصابة بسيطة", "priority": 4},
+    "E": {"name": "توقف قلب", "priority": 1},
+    "F": {"name": "انهيار مبنى", "priority": 1},
+    "G": {"name": "غرق", "priority": 1},
+    "H": {"name": "نزيف شديد", "priority": 1},
+    "I": {"name": "اختناق", "priority": 1},
+    "J": {"name": "أعراض جلطة", "priority": 1},
+    "K": {"name": "سطو مسلح", "priority": 2},
+    "L": {"name": "تسرب كيميائي", "priority": 2},
+    "M": {"name": "كسر عظم", "priority": 3},
+    "N": {"name": "حساسية شديدة", "priority": 2},
+    "O": {"name": "سلك كهرباء ساقط", "priority": 3},
+    "P": {"name": "فيضان", "priority": 3},
+    "R": {"name": "طفل مفقود", "priority": 2},
+    "S": {"name": "سرقة منزل", "priority": 2},
+    "Y": {"name": "شكوى إزعاج", "priority": 5},
+    "Z": {"name": "حيوان مفقود", "priority": 5},
 }
 
 
@@ -88,7 +84,7 @@ button.go{background:#1b1b1b;color:#fff}li{margin:.3rem 0}.p1{color:#b00020}.p2{
 <script>
 const S=__SCENARIOS__;
 let picked=[];const $=id=>document.getElementById(id);
-for(const k in S){const b=document.createElement("button");b.textContent=k+" - "+S[k].replace("Scenario ","");
+for(const k in S){const b=document.createElement("button");b.textContent=k+" - "+S[k];
 b.onclick=()=>{picked.push(k);$("sel").textContent=picked.join(", ")};$("btns").append(b)}
 $("clr").onclick=()=>{picked=[];$("sel").textContent="none";$("out").innerHTML="";$("dl").hidden=true};
 $("go").onclick=async()=>{
